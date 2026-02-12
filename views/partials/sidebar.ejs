@@ -1,5 +1,10 @@
-<div class="sidebar">
-    <div class="logo">JobTracker</div>
+<button class="mobile-toggle" onclick="toggleSidebar()">☰</button>
+
+<div class="sidebar" id="sidebar">
+    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+        <div class="logo">JobTracker</div>
+        <button class="close-sidebar" onclick="toggleSidebar()">×</button>
+    </div>
     <nav class="nav-links">
         <a href="/" class="nav-link <%= page === 'dashboard' ? 'active' : '' %>">
             📊 Dashboard
@@ -24,5 +29,9 @@
     async function logout() {
         await fetch('/api/auth/logout');
         window.location.href = '/login';
+    }
+
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('active');
     }
 </script>
