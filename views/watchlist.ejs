@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watchlist - JobTracker</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .company-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <%- include('partials/sidebar', { page: 'watchlist' }) %>
+
+        <div class="main-content">
+            <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h1 class="page-title">Company Watchlist</h1>
+                <button class="btn btn-primary" onclick="openWatchlistModal()" style="width: auto;">+ Add
+                    Company</button>
+            </div>
+
+            <div class="grid-cards">
+                <% watchlist.forEach(item=> { %>
+                    <div class="glass app-card watchlist-card">
+                        <div class="company-header">
+                            <div class="company-name">
+                                <%= item.company %>
+                            </div>
+                            <button class="btn-outline" style="border: none; padding: 4px; color: #dc2626;"
+                                onclick="deleteItem('<%= item._id %>')">🗑️</button>
+                        </div>
+
+                        <div class="app-details">
+                            <%= item.description || 'No notes' %>
+                        </div>
+
+                        <% if(item.deadline) { %>
+                            <div
+                                style="font-size: 0.85rem; color: var(--danger); font-weight: 600; margin-bottom: 1rem; background: #fee2e2; display: inline-block; padding: 2px 8px; border-radius: 6px;">
+                                Deadline: <%= new Date(item.deadline).toLocaleDateString() %>
+                            </div>
+                            <% } %>
+
+                                <div style="margin-top: 1rem;">
+                                    <% if(item.link) { %>
+                                        <a href="<%= item.link %>" target="_blank" class="btn btn-primary"
+                                            style="font-size: 0.9rem; padding: 0.5rem; text-decoration: none;">Apply Now
+                                            ↗</a>
+                                        <% } else { %>
+                                            <button class="btn btn-outline" disabled
+                                                style="font-size: 0.9rem; padding: 0.5rem;">No Link</button>
+                                            <% } %>
+                                </div>
+                    </div>
+                    <% }); %>
+
+                        <% if(watchlist.length===0) { %>
+                            <div
+                                style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 3rem;">
+                                <h3>No companies in watchlist</h3>
+                                <p>Add companies you want to track or apply to later.</p>
+                            </div>
+                            <% } %>
+            </div>
+        </div>
+
+        <!-- Watchlist Modal -->
+        <div id="watchlistModal" class="modal">
+            <div class="modal-content">
+                <button class="close-modal"
+                    onclick="document.getElementById('watchlistModal').classList.remove('active')">×</button>
+                <h2 class="auth-title" style="text-align: left; font-size: 1.5rem;">Add to Watchlist</h2>
+                <form onsubmit="saveWatchlist(event)">
+                    <div class="form-group">
+                        <label class="form-label">Company Name *</label>
+                        <input type="text" name="company" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Apply Link</label>
+                        <input type="url" name="link" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Deadline</label>
+                        <input type="date" name="deadline" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Notes</label>
+                        <textarea name="description" class="form-input" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Company</button>
+                </form>
+            </div>
+        </div>
+
+        <script>
+            function openWatchlistModal() { document.getElementById('watchlistModal').classList.add('active'); }
+
+            async function saveWatchlist(e) {
+                e.preventDefault();
+                const data = Object.fromEntries(new FormData(e.target));
+                await fetch('/api/watchlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                window.location.reload();
+            }
+
+            async function deleteItem(id) {
+                if (!confirm('Remove this company from watchlist?')) return;
+                await fetch(`/api/watchlist/${id}`, { method: 'DELETE' });
+                window.location.reload();
+            }
+        </script>
+</body>
+
+</html>

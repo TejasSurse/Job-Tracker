@@ -1,0 +1,28 @@
+<div class="sidebar">
+    <div class="logo">JobTracker</div>
+    <nav class="nav-links">
+        <a href="/" class="nav-link <%= page === 'dashboard' ? 'active' : '' %>">
+            📊 Dashboard
+        </a>
+        <a href="/applications" class="nav-link <%= page === 'applications' ? 'active' : '' %>">
+            💼 Applications
+        </a>
+        <a href="/watchlist" class="nav-link <%= page === 'watchlist' ? 'active' : '' %>">
+            👀 Watchlist
+        </a>
+        <a href="/notes" class="nav-link <%= page === 'notes' ? 'active' : '' %>">
+            📝 Notes
+        </a>
+    </nav>
+    <div class="user-info">
+        <button onclick="logout()" class="btn btn-outline"
+            style="width: 100%; border-color: rgba(255,255,255,0.2); color: white;">Logout</button>
+    </div>
+</div>
+
+<script>
+    async function logout() {
+        await fetch('/api/auth/logout');
+        window.location.href = '/login';
+    }
+</script>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - JobTracker</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <%- include('partials/sidebar', { page: 'dashboard' }) %>
+
+        <div class="main-content">
+            <div class="page-header">
+                <h1 class="page-title">Dashboard Overview</h1>
+            </div>
+
+            <!-- Stats Section -->
+            <div class="stats-grid">
+                <div class="glass stat-card">
+                    <span class="stat-value">
+                        <%= stats.total %>
+                    </span>
+                    <span class="stat-label">Total Applied</span>
+                </div>
+                <div class="glass stat-card">
+                    <span class="stat-value" style="color: var(--warning);">
+                        <%= stats.total - stats.replied - stats.accepted %>
+                    </span>
+                    <span class="stat-label">Waiting</span>
+                </div>
+                <div class="glass stat-card">
+                    <span class="stat-value" style="color: var(--primary);">
+                        <%= stats.replied %>
+                    </span>
+                    <span class="stat-label">Replied</span>
+                </div>
+                <div class="glass stat-card">
+                    <span class="stat-value" style="color: var(--success);">
+                        <%= stats.accepted %>
+                    </span>
+                    <span class="stat-label">Shortlisted/Offers</span>
+                </div>
+            </div>
+
+            <!-- Analytics -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem;">
+                <div class="glass" style="padding: 2rem;">
+                    <h3 style="margin-bottom: 2rem; font-weight: 700;">Applications Over Time</h3>
+                    <div class="chart-container">
+                        <canvas id="dateChart"></canvas>
+                    </div>
+                </div>
+                <div class="glass" style="padding: 2rem;">
+                    <h3 style="margin-bottom: 2rem; font-weight: 700;">By Platform</h3>
+                    <div class="chart-container">
+                        <canvas id="sourceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                try {
+                    const rawData = '<%- JSON.stringify(chartData) %>';
+                    const chartData = JSON.parse(rawData);
+
+                    if (chartData.appsByDate && chartData.appsByDate.length > 0) {
+                        new Chart(document.getElementById('dateChart'), {
+                            type: 'line',
+                            data: {
+                                labels: chartData.appsByDate.map(d => d._id),
+                                datasets: [{
+                                    label: 'Applications',
+                                    data: chartData.appsByDate.map(d => d.count),
+                                    borderColor: '#8b5cf6',
+                                    backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                                    fill: true,
+                                    tension: 0.4
+                                }]
+                            },
+                            options: { responsive: true, maintainAspectRatio: false }
+                        });
+                    }
+
+                    if (chartData.appsByPlatform && chartData.appsByPlatform.length > 0) {
+                        new Chart(document.getElementById('sourceChart'), {
+                            type: 'doughnut',
+                            data: {
+                                labels: chartData.appsByPlatform.map(d => d._id),
+                                datasets: [{
+                                    data: chartData.appsByPlatform.map(d => d.count),
+                                    backgroundColor: ['#38bdf8', '#fbbf24', '#34d399', '#f472b6', '#a78bfa']
+                                }]
+                            },
+                            options: { responsive: true, maintainAspectRatio: false }
+                        });
+                    }
+                } catch (e) { console.error('Chart Error:', e); }
+            });
+        </script>
+</body>
+
+</html>
